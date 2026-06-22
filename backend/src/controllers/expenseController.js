@@ -1,7 +1,11 @@
 import { prisma } from '../config/db.js'
 
 export async function getAllExpense(req, res) {
-  const expenses = await prisma.expense.findMany()
+  const expenses = await prisma.expense.findMany({
+    orderBy: {
+      createdAt: 'desc',
+    },
+  })
 
   res.json({
     status: 'success',
@@ -92,4 +96,48 @@ export async function deleteExpense(req, res) {
   })
 
   res.status(204).json(expense)
+}
+
+export async function getSummaryByCategory(req, res) {
+  const now = new Date()
+
+  const month = req.query.month ? parseInt(req.query.month) : undefined
+
+  const where = month
+    ? {
+        date: {
+          gte: new Date(now.getFullYear(), month - 1, 1),
+          lt: new Date(now.getFullYear(), month, 1),
+        },
+      }
+    : {}
+
+  const [totalSpend, categoryBreakdown] = await Promise.all([
+    prisma.expense.aggregate({
+      where,
+      _sum: {
+        amount: true,
+      },
+    }),
+    prisma.expense.groupBy({
+      where,
+      by: ['category'],
+      _sum: {
+        amount: true,
+      },
+      orderBy: {
+        _sum: {
+          amount: 'desc',
+        },
+      },
+    }),
+  ])
+
+  res.json({
+    totalSpend: totalSpend._sum.amount ?? 0,
+    breakdownByCategory: categoryBreakdown.map((item) => ({
+      category: item.category,
+      total: item._sum.amount ?? 0,
+    })),
+  })
 }
