@@ -10,7 +10,10 @@ export async function getAllExpense(req, res) {
   res.json({
     status: 'success',
     data: {
-      expenses,
+      expenses: expenses.map((expense) => ({
+        ...expense,
+        amount: Number(expense.amount),
+      })),
     },
   })
 }
@@ -30,7 +33,10 @@ export async function createExpense(req, res) {
   res.status(201).json({
     status: 'success',
     data: {
-      expense,
+      expense: {
+        ...expense,
+        amount: Number(amount),
+      },
     },
   })
 }
@@ -66,11 +72,8 @@ export async function editExpense(req, res) {
     status: 'success',
     data: {
       expense: {
-        id: updatedExpense.id,
-        amount: updatedExpense.amount,
-        category: updatedExpense.category,
-        note: updatedExpense.note,
-        date: updatedExpense.date,
+        ...updatedExpense,
+        amount: Number(updatedExpense.amount),
       },
     },
   })
@@ -134,10 +137,10 @@ export async function getSummaryByCategory(req, res) {
   ])
 
   res.json({
-    totalSpend: totalSpend._sum.amount ?? 0,
+    totalSpend: Number(totalSpend._sum.amount ?? 0),
     breakdownByCategory: categoryBreakdown.map((item) => ({
       category: item.category,
-      total: item._sum.amount ?? 0,
+      total: Number(item._sum.amount ?? 0),
     })),
   })
 }
