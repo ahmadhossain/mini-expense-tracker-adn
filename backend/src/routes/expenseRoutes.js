@@ -5,12 +5,17 @@ import {
   editExpense,
   getAllExpense,
 } from '../controllers/expenseController.js'
+import { validateRequest } from '../middleware/validateRequest.js'
+import {
+  createExpenseSchema,
+  updateExpenseSchema,
+} from '../validators/expenseValidators.js'
 
 const router = express.Router()
 
 router.get('/', getAllExpense)
-router.post('/', createExpense)
-router.put('/:id', editExpense)
+router.post('/', validateRequest(createExpenseSchema), createExpense)
+router.put('/:id', validateRequest(updateExpenseSchema), editExpense)
 router.delete('/:id', deleteExpense)
 
 export default router
