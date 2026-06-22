@@ -3,6 +3,7 @@ import {
   createExpense,
   deleteExpense,
   editExpense,
+  getAllCategories,
   getAllExpense,
   getSummaryByCategory,
 } from '../controllers/expenseController.js'
@@ -19,5 +20,6 @@ router.post('/', validateRequest(createExpenseSchema), createExpense)
 router.put('/:id', validateRequest(updateExpenseSchema), editExpense)
 router.delete('/:id', deleteExpense)
 router.get('/summary', getSummaryByCategory)
+router.get('/categories', getAllCategories)
 
 export default router

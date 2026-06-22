@@ -141,3 +141,17 @@ export async function getSummaryByCategory(req, res) {
     })),
   })
 }
+
+export async function getAllCategories(req, res) {
+  const categories = await prisma.expense.findMany({
+    distinct: ['category'],
+    select: {
+      category: true,
+    },
+    orderBy: {
+      category: 'asc',
+    },
+  })
+
+  res.json(categories.map(({ category }) => category))
+}
