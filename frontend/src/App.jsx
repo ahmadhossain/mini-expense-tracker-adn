@@ -58,8 +58,8 @@ export default function App() {
     try {
       await removeExpense(expense.id)
       await refreshSummary()
-    } catch {
-      // error set in hook
+    } catch (e) {
+      console.error(e)
     }
   }
 
@@ -77,8 +77,8 @@ export default function App() {
       }
       handleModalClose()
       await refreshSummary()
-    } catch {
-      // error set in hook; keep modal open
+    } catch (e) {
+      console.error(e)
     }
   }
 
